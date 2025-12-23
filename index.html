@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Rooms Maze</title>
+  <link rel="stylesheet" href="./style.css">
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://esm.sh/three@0.156.0",
+      "three/examples/jsm/controls/PointerLockControls": "https://esm.sh/three@0.156.0/examples/jsm/controls/PointerLockControls"
+    }
+  }
+  </script>
+
+  <!-- Preload key image and audio assets -->
+  <link rel="preload" as="image" href="./images.png">
+  <link rel="preload" as="image" href="./2025_12_09_0ys_Kleki.png">
+  <link rel="preload" as="image" href="./2025_12_09_0yv_Kleki.png">
+  <link rel="preload" as="image" href="./2025_12_09_0z4_Kleki (6).png">
+  <link rel="preload" as="image" href="./door.png">
+  <link rel="preload" as="image" href="./door_opened.png">
+  <link rel="preload" as="image" href="./thumn.png">
+  <link rel="preload" as="image" href="./wuhohhh (1).png">
+  <link rel="preload" as="image" href="./itgetsbalder.png">
+  <link rel="preload" as="image" href="./dither_it_2025_12_10_0is_Kleki.png">
+  <link rel="preload" as="image" href="./2025_12_10_0iv_Kleki (1).png">
+  <link rel="preload" as="image" href="./dither_it_2025_12_10_0lk_Kleki.png">
+  <link rel="preload" as="image" href="./fineButImGonnaUseApaintnetplugin.png">
+  <link rel="preload" as="image" href="./Sparkle.webp">
+  <link rel="preload" as="image" href="./poster7.png">
+  <link rel="preload" as="image" href="./poster8.png">
+  <link rel="preload" as="image" href="./poster9.png">
+  <link rel="preload" as="image" href="./boots.png">
+  <!-- NEW: Sweep assets -->
+  <link rel="preload" as="image" href="./2025_12_14_0sd_Kleki (1).png">
+  <link rel="preload" as="audio" href="./35f37130-9444-4e22-bbe3-982795157c9a.wav">
+
+  <link rel="preload" as="audio" href="./room-with-buzz-incandescent-light-bulb-23892.mp3">
+  <link rel="preload" as="audio" href="./GAHHH.wav">
+  <link rel="preload" as="audio" href="./ItReallyGetsBalder.wav">
+  <link rel="preload" as="audio" href="./paper-rustle-81855.mp3">
+  <link rel="preload" as="audio" href="./bbbbb.wav">
+  <link rel="preload" as="audio" href="./door-opening-397990.mp3">
+  <link rel="preload" as="audio" href="./close-door-382723.mp3">
+  <link rel="preload" as="audio" href="./soda-can-open-183214.mp3">
+  <link rel="preload" as="audio" href="./wind_howling_02-78263.mp3">
+  <link rel="preload" as="audio" href="./plastic-crunch-83779.mp3">
+  <link rel="preload" as="audio" href="./beep-329314.mp3">
+  <link rel="preload" as="audio" href="./AAAAAAAAAAAAAAAAAAH.wav">
+  <link rel="preload" as="audio" href="./spray-bottle-36050.mp3">
+  <link rel="preload" as="image" href="./roofff.png">
+  <link rel="preload" as="image" href="./Vent.jpg">
+</head>
+<body>
+  <canvas id="c"></canvas>
+  <canvas id="minimap" width="240" height="240"></canvas>
+  <img id="watermark" src="./images.png" alt="Unregistered HyperCam 2 watermark">
+  <div id="notebookCounter"></div>
+  <!-- PAPER NOTE shown once after first notebook -->
+  <div id="paperNote" role="dialog" aria-hidden="true" style="display:none;">
+    <div id="paperNoteInner">
+      <h2>Paper</h2>
+      <p>Welcome to Hell to Any remaining people out there.. Well, I Dont think There are any more remaining people here anyway but If there is, Then im Glad. This used to be a Normal School house but, Everything changed when Baldi Started Acting Weird, I Noticed that Many things and people Started to dissappear like Playtime, The first one to dissappear, Then Principal.. And Now to the Point Its Just me. Yes the Broom. I Dont Have much time but Yeah, ive Also heard that Collecting the 12 notebooks Helps and Gets you Outta here so.. Yeah thats it, I will be leaving batteries and This flashlight here for Survivors to get so Yeah..</p>
+      <button id="paperCloseBtn" aria-label="Close note">Close</button>
+    </div>
+  </div>
+  <div id="seedDisplay"></div>
+  <div id="difficultyDisplay"></div>
+  <div id="restartConfirm">are you sure? press r to restart</div>
+  <!-- pause overlay -->
+  <div id="pauseOverlay">
+    <div>paused</div>
+    <button id="pauseRestartBtn">restart</button>
+  </div>
+  <!-- win overlay -->
+  <div id="winOverlay">
+    <img id="winImage" src="./Winner.png" alt="Win Screen">
+  </div>
+
+  <!-- RUN overlay (shown when Baldi spots player) -->
+  <div id="runOverlay" aria-hidden="true" style="display:none; pointer-events:none;">
+    <div id="runText">RUN</div>
+  </div>
+
+  <!-- PRINCIPAL timer overlay (red countdown shown when player trapped) -->
+  <div id="principalTimer" aria-hidden="true" style="display:none; position: fixed; top: 6px; left: 50%; transform: translateX(-50%); z-index: 999; color:#fff; background: rgba(180,10,10,0.9); padding:6px 10px; font-family: 'Times New Roman', serif; font-size: 18px; border-radius:6px;">
+    <span id="principalTimerText">10</span>
+  </div>
+
+  <!-- NEW: Crosshair -->
+  <div id="crosshair">+</div>
+  <!-- NEW: Stamina Bar -->
+  <div id="staminaContainer">
+    <div id="staminaBar"></div>
+  </div>
+  <!-- main menu -->
+  <div id="mainMenu">
+    <img src="./thumn.png" alt="Main Menu">
+    <div id="difficultyUI">difficulty: normal</div>
+    <div id="seedUI">seed: </div>
+    <button id="showInfoToggleButton">enable info display</button>
+
+    <!-- Multiplayer UI -->
+    <div id="multiplayerControls" style="display:flex;gap:8px;flex-direction:column;align-items:center;">
+      <button id="multiplayerButton">multiplayer</button>
+      <div id="lobbyArea" style="display:none;gap:8px;align-items:center;">
+        <div style="display:flex;gap:8px;align-items:center;">
+          <button id="createLobbyBtn">create lobby</button>
+          <input id="joinCodeInput" placeholder="enter code" style="padding:6px;border-radius:6px;border:1px solid #333;" />
+          <button id="joinLobbyBtn">join</button>
+        </div>
+        <div id="lobbyInfo" style="font-size:14px;color:#ddd;display:flex;gap:8px;align-items:center;">
+          <div id="lobbyCodeDisplay" style="min-width:110px;">code: —</div>
+          <div id="lobbyStatus">status: idle</div>
+          <button id="lobbyStartBtn" style="display:none;">start</button>
+        </div>
+      </div>
+    </div>
+
+    <button id="playButton" aria-label="Play">
+      <img src="./Png-Play.png" alt="Play" />
+    </button>
+    <button id="modeToggleButton">switch to hd</button>
+
+    <button id="loudnessToggleButton">disable loudness</button>
+
+    <!-- Fullscreen toggle shown in top-right while in menu -->
+    <button id="fullscreenToggle" aria-label="Toggle Fullscreen" title="Toggle Fullscreen">
+      <img src="./Png.exitfullscreen.png" alt="Fullscreen Toggle" />
+    </button>
+
+    <!-- Fullscreen prompt that must be tapped before Play becomes available -->
+    <button id="fullscreenPrompt" aria-label="Enter Fullscreen">
+      Tap this to go fullscreen.
+      <div id="fullscreenPromptSub">After going fullscreen, switch to landscape if on mobile</div>
+    </button>
+
+    <!-- Hidden input for mobile seed entry -->
+    <input id="seedInputHidden" type="text" style="position: absolute; opacity: 0; pointer-events: none; z-index: -1;" />
+  </div>
+  <!-- inventory hud -->
+  <div id="inventory">
+    <div id="useItemButton" class="inv-slot" style="display: none;">USE</div>
+    <div class="inv-slot" data-slot="0"><img class="inv-icon" /></div>
+    <div class="inv-slot" data-slot="1"><img class="inv-icon" /></div>
+    <div class="inv-slot" data-slot="2"><img class="inv-icon" /></div>
+  </div>
+
+  <!-- Flashlight indicator (shows ON/OFF) -->
+  <div id="flashlightIndicator" aria-hidden="true" style="display:none; position: fixed; left: 12px; bottom: 44px; z-index: 60; color: #fff; font-family: 'Times New Roman', serif; font-size: 14px; background: rgba(0,0,0,0.6); padding: 6px 8px; border-radius: 6px; pointer-events: none; transform: scale(1.4);">
+    Flashlight: <span id="flashlightState">ON</span>
+  </div>
+
+  <!-- Flashlight energy display (top-right) -->
+  <div id="flashEnergyDisplay" aria-hidden="true" style="display:none; position: fixed; right: 12px; top: 12px; z-index: 75; color: #fff; font-family: 'Times New Roman', serif; font-size: 14px; background: rgba(0,0,0,0.6); padding: 6px 8px; border-radius: 6px; pointer-events: none; transform: scale(1.1);">
+    Battery: <span id="flashEnergyValue">24</span>/<span id="flashEnergyMax">24</span>
+  </div>
+
+
+  <!-- mobile pause button -->
+  <button id="pauseButton" aria-label="Pause"></button>
+  <!-- NEW: look behind button for mobile -->
+  <button id="lookBehindButton" aria-label="Look Behind">↻</button>
+  <!-- NEW: Run toggle button (toggles walking/run state) -->
+  <button id="runToggleButton" aria-label="Toggle Run">
+    <img src="./Png-Run.png" alt="Run Toggle" />
+  </button>
+  <!-- mobile joystick -->
+  <div id="joystick">
+    <div id="joystick-base"></div>
+    <div id="joystick-stick"></div>
+  </div>
+  <script type="module" src="./main.js"></script>
+</body>
+</html>
